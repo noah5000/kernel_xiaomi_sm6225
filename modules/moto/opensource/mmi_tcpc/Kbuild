@@ -4,7 +4,7 @@
 MOTO_SRC := $(if $(filter /%,$(src)),$(src),$(srctree)/$(src))
 MOTO_INC := $(abspath $(MOTO_SRC)/../../include)
 ccflags-y += -I$(MOTO_INC)
-ccflags-y += -I$(MOTO_SRC)/inc
+ccflags-y += -I$(MOTO_SRC) -I$(MOTO_SRC)/inc
 ccflags-y += -DCONFIG_RT_REGMAP -DCONFIG_PD_DBG_INFO -DCONFIG_USB_POWER_DELIVERY
 ccflags-y += -DCONFIG_TCPC_CLASS -DCONFIG_TCPC_MAX_POLLING_COUNT=130
 obj-m += tcpc_sgm7220.o
