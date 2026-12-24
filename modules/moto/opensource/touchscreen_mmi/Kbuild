@@ -4,6 +4,9 @@
 MOTO_SRC := $(if $(filter /%,$(src)),$(src),$(srctree)/$(src))
 MOTO_INC := $(abspath $(MOTO_SRC)/../../include)
 ccflags-y += -I$(MOTO_INC)
+# 5.15 uses the built-in QCOM panel event notifier (CONFIG_QCOM_PANEL_EVENT_NOTIFIER=y)
+# instead of the 4.19 Moto panel_notifier provider (CONFIG_PANEL_NOTIFICATIONS).
+ccflags-y += -DCONFIG_DRM_PANEL_EVENT_NOTIFICATIONS
 obj-m += touchscreen_mmi.o
 touchscreen_mmi-objs := touchscreen_mmi_class.o touchscreen_mmi_panel.o \
 			touchscreen_mmi_notif.o touchscreen_mmi_gesture.o
