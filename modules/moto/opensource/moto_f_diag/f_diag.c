@@ -14,7 +14,7 @@
  *
  */
 #include <linux/module.h>
-#include <linux/usb/usbdiag.h>
+#include "usbdiag_mmi.h"
 
 #include "tty_diag.h"
 

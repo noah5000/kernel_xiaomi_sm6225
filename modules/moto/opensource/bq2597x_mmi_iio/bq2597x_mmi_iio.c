@@ -535,7 +535,7 @@ static int bq2597x_set_batovp_alarm_th(struct bq2597x *bq, int threshold)
 }
 EXPORT_SYMBOL_GPL(bq2597x_set_batovp_alarm_th);
 
-static int bq2597x_enable_batocp(struct bq2597x *bq, bool enable)
+int bq2597x_enable_batocp(struct bq2597x *bq, bool enable)
 {
 	int ret;
 	u8 val;
@@ -553,7 +553,7 @@ static int bq2597x_enable_batocp(struct bq2597x *bq, bool enable)
 }
 EXPORT_SYMBOL_GPL(bq2597x_enable_batocp);
 
-static int bq2597x_set_batocp_th(struct bq2597x *bq, int threshold)
+int bq2597x_set_batocp_th(struct bq2597x *bq, int threshold)
 {
 	int ret;
 	u8 val;
@@ -661,7 +661,7 @@ static int bq2597x_set_busovp_alarm_th(struct bq2597x *bq, int threshold)
 }
 EXPORT_SYMBOL_GPL(bq2597x_set_busovp_alarm_th);
 
-static int bq2597x_enable_busocp(struct bq2597x *bq, bool enable)
+int bq2597x_enable_busocp(struct bq2597x *bq, bool enable)
 {
 	int ret;
 	u8 val;
@@ -889,7 +889,7 @@ static int bq2597x_set_bus_therm_th(struct bq2597x *bq, u8 threshold)
 }
 EXPORT_SYMBOL_GPL(bq2597x_set_bus_therm_th);
 
-static int bq2597x_enable_die_therm(struct bq2597x *bq, bool enable)
+int bq2597x_enable_die_therm(struct bq2597x *bq, bool enable)
 {
 	int ret;
 	u8 val;
@@ -1089,7 +1089,7 @@ static int bq2597x_set_adc_scan(struct bq2597x *bq, int channel, bool enable)
 	return ret;
 }
 
-static int bq2597x_set_alarm_int_mask(struct bq2597x *bq, u8 mask)
+int bq2597x_set_alarm_int_mask(struct bq2597x *bq, u8 mask)
 {
 	int ret;
 	u8 val;

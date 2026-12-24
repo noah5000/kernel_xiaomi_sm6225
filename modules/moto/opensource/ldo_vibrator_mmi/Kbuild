@@ -4,7 +4,7 @@
 MOTO_SRC := $(if $(filter /%,$(src)),$(src),$(srctree)/$(src))
 MOTO_INC := $(abspath $(MOTO_SRC)/../../include)
 ccflags-y += -I$(MOTO_INC)
-# devon-default.config had CONFIG_VIBRATOR_NOISE_CAMERA=y.
-ccflags-y += -DCONFIG_VIBRATOR_NOISE_CAMERA
+# CONFIG_VIBRATOR_NOISE_CAMERA is left disabled: the mot_actuator_* hooks
+# live in the 4.19 camera techpack, which is not part of the 5.15 module set.
 obj-m += ldo_vibrator_mmi.o
 ldo_vibrator_mmi-objs := moto_ldo_vibrator.o

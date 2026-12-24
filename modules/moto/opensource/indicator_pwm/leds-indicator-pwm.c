@@ -15,6 +15,7 @@
 #include <linux/of_address.h>
 #include <linux/platform_device.h>
 #include <linux/pwm.h>
+#include <linux/qpnp/qti-pwm.h>
 #include <linux/types.h>
 #include <linux/pinctrl/consumer.h>
 
@@ -68,14 +69,22 @@ static int __indicator_led_config_pwm(struct qpnp_led_dev *led,
 				struct pwm_setting *pwm)
 {
 	struct pwm_state pstate;
+	enum pwm_output_type output_type;
 	int rc;
 
 	pwm_get_state(led->pwm_dev, &pstate);
 	pstate.enabled = !!(pwm->duty_ns != 0);
 	pstate.period = pwm->period_ns;
 	pstate.duty_cycle = pwm->duty_ns;
-	pstate.output_type = led->led_setting.breath ?
+	output_type = led->led_setting.breath ?
 		PWM_OUTPUT_MODULATED : PWM_OUTPUT_FIXED;
+
+	rc = qpnp_lpg_pwm_set_output_type(led->pwm_dev, output_type);
+	if (rc < 0) {
+		dev_err(led->chip->dev, "Set output_type for %s led failed, rc=%d\n",
+					led->cdev.name, rc);
+		return rc;
+	}
 
 	rc = pwm_apply_state(led->pwm_dev, &pstate);
 
@@ -311,8 +320,8 @@ static int indicator_led_register(struct indicator_led_chip *chip)
 			goto err_out;
 		}
 
-		if (pwm_get_output_type_supported(led->pwm_dev)
-				& PWM_OUTPUT_MODULATED) {
+		rc = qpnp_lpg_pwm_get_output_types_supported(led->pwm_dev);
+		if (rc > 0 && (rc & PWM_OUTPUT_MODULATED)) {
 			rc = sysfs_create_files(&led->cdev.dev->kobj,
 					breath_attrs);
 			if (rc < 0) {

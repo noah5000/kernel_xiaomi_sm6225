@@ -14,7 +14,7 @@
 #ifndef _DRIVERS_TTY_DIAG_H_
 #define _DRIVERS_TTY_DIAG_H_
 
-#include <linux/usb/usbdiag.h>
+#include "usbdiag_mmi.h"
 
 int diag_tty_init(void);
 void diag_tty_exit(void);
