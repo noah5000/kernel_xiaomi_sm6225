@@ -334,9 +334,13 @@ int diag_tty_init(void)
 	diag_packet_incomplete = 0;
 	dbg_tty_minor = -1;
 
-	diag_tty_driver = alloc_tty_driver(DIAG_TTY_MINOR_COUNT);
-	if (diag_tty_driver == NULL)
-		return -ENOMEM;
+	diag_tty_driver = tty_alloc_driver(DIAG_TTY_MINOR_COUNT,
+				TTY_DRIVER_REAL_RAW | TTY_DRIVER_DYNAMIC_DEV);
+	if (IS_ERR(diag_tty_driver)) {
+		result = PTR_ERR(diag_tty_driver);
+		diag_tty_driver = NULL;
+		return result;
+	}
 
 	diag_tty_driver->owner = THIS_MODULE;
 	diag_tty_driver->driver_name = "tty_diag";
@@ -357,7 +361,7 @@ int diag_tty_init(void)
 	result = tty_register_driver(diag_tty_driver);
 	if (result) {
 		printk(KERN_ERR "Failed to register diag_tty driver.");
-		put_tty_driver(diag_tty_driver);
+		tty_driver_kref_put(diag_tty_driver);
 		diag_tty_driver = NULL;
 		return result;
 	}
@@ -369,6 +373,7 @@ void diag_tty_exit(void)
 {
 	if (diag_tty_driver) {
 		tty_unregister_driver(diag_tty_driver);
-		put_tty_driver(diag_tty_driver);
+		tty_driver_kref_put(diag_tty_driver);
+		diag_tty_driver = NULL;
 	}
 }
