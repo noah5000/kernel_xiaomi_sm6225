@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Moto G32 (devon) ets_bix_mmi - ported from the Motorola 4.19 tree
+# (drivers/input/misc/ets_bix_mmi) to the SM6225 5.15 external-module build.
+MOTO_SRC := $(if $(filter /%,$(src)),$(src),$(srctree)/$(src))
+MOTO_INC := $(abspath $(MOTO_SRC)/../../include)
+ccflags-y += -I$(MOTO_INC)
+obj-m += ets_bix_mmi.o
+ets_bix_mmi-objs := etxxx_fp.o

@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Moto G32 (devon) EVT (board-id 0xA000) kernel board overlay.
+ * Merged with the devon camera/audio/display techpack overlays by build.sh.
+ */
+
+/dts-v1/;
+/plugin/;
+
+#include "devon-sm6225.dtsi"
+
+/ {
+	model = "devon";
+	compatible = "qcom,khaje-devon", "qcom,khaje-moto", "qcom,khaje";
+	qcom,msm-id = <518 0x10000>;
+	qcom,board-id = <0 0xA000>;
+};

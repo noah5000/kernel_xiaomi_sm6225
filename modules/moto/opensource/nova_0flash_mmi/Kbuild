@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Moto G32 (devon) nova_0flash_mmi - ported from the Motorola 4.19 tree
+# (drivers/input/touchscreen/nova_0flash_mmi) to the SM6225 5.15 external-module build.
+MOTO_SRC := $(if $(filter /%,$(src)),$(src),$(srctree)/$(src))
+MOTO_INC := $(abspath $(MOTO_SRC)/../../include)
+ccflags-y += -I$(MOTO_INC)
+ccflags-y += -DCFG_CTS_FOR_GKI
+ccflags-y += -DNVT_SENSOR_EN -DNVT_SET_TOUCH_STATE
+ccflags-y += -DNVT_CONFIG_DRM_PANEL
+obj-m += nova_0flash_mmi.o
+nova_0flash_mmi-objs := nt36xxx.o nt36xxx_ext_proc.o nt36xxx_fw_update.o \
+	nt36xxx_mp_ctrlram.o
+KBUILD_EXTRA_SYMBOLS += $(wildcard $(abspath $(MOTO_SRC)/../sensors_class/Module.symvers))

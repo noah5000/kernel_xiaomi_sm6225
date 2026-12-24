@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Moto G32 (devon) mmi_info - ported from the Motorola 4.19 tree
+# (drivers/mmi_info) to the SM6225 5.15 external-module build.
+MOTO_SRC := $(if $(filter /%,$(src)),$(src),$(srctree)/$(src))
+MOTO_INC := $(abspath $(MOTO_SRC)/../../include)
+ccflags-y += -I$(MOTO_INC)
+obj-m += mmi_info.o
+mmi_info-objs := mmi_storage_info.o mmi_ram_info.o mmi_unit_info.o \
+	mmi_boot_info.o mmi_info_main.o
+KBUILD_EXTRA_SYMBOLS += $(wildcard $(abspath $(MOTO_SRC)/../mmi_annotate/Module.symvers))

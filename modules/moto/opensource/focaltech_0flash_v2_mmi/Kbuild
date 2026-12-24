@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Moto G32 (devon) focaltech_0flash_v2_mmi - ported from the Motorola 4.19 tree
+# (drivers/input/touchscreen/focaltech_0flash_v2_mmi) to the SM6225 5.15 external-module build.
+MOTO_SRC := $(if $(filter /%,$(src)),$(src),$(srctree)/$(src))
+MOTO_INC := $(abspath $(MOTO_SRC)/../../include)
+ccflags-y += -I$(MOTO_INC)
+ccflags-y += -DCONFIG_INPUT_FOCALTECH_0FLASH_MMI_IC_NAME_FT8726
+ccflags-y += -DFOCALTECH_SENSOR_EN
+ccflags-y += -DFOCALTECH_CONFIG_PANEL_NOTIFICATIONS
+obj-m += focaltech_0flash_v2_mmi.o
+focaltech_0flash_v2_mmi-objs := focaltech_core.o focaltech_esdcheck.o \
+	focaltech_ex_fun.o focaltech_ex_mode.o focaltech_flash.o \
+	focaltech_gesture.o focaltech_point_report_check.o focaltech_spi.o
+KBUILD_EXTRA_SYMBOLS += $(wildcard $(abspath $(MOTO_SRC)/../sensors_class/Module.symvers))

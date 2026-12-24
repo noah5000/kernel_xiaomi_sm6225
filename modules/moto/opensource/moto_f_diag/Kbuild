@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Moto G32 (devon) moto_f_diag - ported from the Motorola 4.19 tree
+# (drivers/moto_f_diag) to the SM6225 5.15 external-module build.
+MOTO_SRC := $(if $(filter /%,$(src)),$(src),$(srctree)/$(src))
+MOTO_INC := $(abspath $(MOTO_SRC)/../../include)
+ccflags-y += -I$(MOTO_INC)
+obj-m += moto_f_diag.o
+moto_f_diag-objs := tty_diag.o f_diag.o

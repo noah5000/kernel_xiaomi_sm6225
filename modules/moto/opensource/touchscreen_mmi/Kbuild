@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Moto G32 (devon) touchscreen_mmi - ported from the Motorola 4.19 tree
+# (drivers/input/touchscreen/touchscreen_mmi) to the SM6225 5.15 external-module build.
+MOTO_SRC := $(if $(filter /%,$(src)),$(src),$(srctree)/$(src))
+MOTO_INC := $(abspath $(MOTO_SRC)/../../include)
+ccflags-y += -I$(MOTO_INC)
+obj-m += touchscreen_mmi.o
+touchscreen_mmi-objs := touchscreen_mmi_class.o touchscreen_mmi_panel.o \
+			touchscreen_mmi_notif.o touchscreen_mmi_gesture.o
+KBUILD_EXTRA_SYMBOLS += $(wildcard $(abspath $(MOTO_SRC)/../sensors_class/Module.symvers))

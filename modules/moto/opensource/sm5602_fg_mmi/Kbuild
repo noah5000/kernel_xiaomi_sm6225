@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Moto G32 (devon) sm5602_fg_mmi - ported from the Motorola 4.19 tree
+# (drivers/power/sm5602_fg_mmi) to the SM6225 5.15 external-module build.
+MOTO_SRC := $(if $(filter /%,$(src)),$(src),$(srctree)/$(src))
+MOTO_INC := $(abspath $(MOTO_SRC)/../../include)
+ccflags-y += -I$(MOTO_INC)
+obj-m += sm5602_fg_mmi.o
+sm5602_fg_mmi-objs := sm5602_fg.o

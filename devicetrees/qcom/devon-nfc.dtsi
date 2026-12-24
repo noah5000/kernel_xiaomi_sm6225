@@ -1,0 +1,36 @@
+/*
+ * Moto G32 (devon) - NFC (ST21NFC), adapted to the 5.15 khaje pinctrl.
+ *
+ * The 5.15 bengal-pinctrl.dtsi already defines the qupv3_se1_i2c and nfc_*
+ * pin states with the same GPIOs (4/5, 69, 70, 71), so only the I2C client
+ * and the PM8008 disable overrides are kept here.
+ */
+
+&qupv3_se1_i2c {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+
+	st21nfc@08 {
+		compatible = "st,st21nfc";
+		status = "ok";
+		reg = <0x08>;
+		interrupt-parent = <&tlmm>;
+		interrupts = <70 0>;
+		st,reset_gpio = <&tlmm 69 0x00>;
+		st,irq_gpio = <&tlmm 70 0x00>;
+		st,clkreq_gpio = <&tlmm 71 0x00>;
+		interrupt-names = "nfc_irq";
+		pinctrl-names = "nfc_active", "nfc_suspend";
+		pinctrl-0 = <&nfc_int_active &nfc_enable_active &nfc_clk_req_active>;
+		pinctrl-1 = <&nfc_int_suspend &nfc_enable_suspend &nfc_clk_req_suspend>;
+	};
+};
+
+&pm8008_8 {
+	status = "disabled";
+};
+
+&pm8008_9 {
+	status = "disabled";
+};

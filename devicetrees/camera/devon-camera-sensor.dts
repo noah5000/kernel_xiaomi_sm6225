@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Moto G32 (devon) camera techpack overlay.
+ * Merged into each devon-{evt,dvt2,pvt}.dtbo with the kernel board overlay,
+ * audio overlay and variant display overlay.
+ */
+
+/dts-v1/;
+/plugin/;
+
+#include "devon-camera-sensor.dtsi"

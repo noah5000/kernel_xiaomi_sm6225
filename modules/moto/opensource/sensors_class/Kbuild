@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Moto G32 (devon) sensors_class - ported from Motorola 4.19
+# drivers/sensors/sensors_class.c (Qualcomm sensors classdev framework,
+# removed from the 5.15 GKI base). Provides sensors_classdev_register()/
+# sensors_classdev_unregister() consumed by touchscreen_mmi, FPS and SAR.
+MOTO_SRC := $(if $(filter /%,$(src)),$(src),$(srctree)/$(src))
+MOTO_INC := $(abspath $(MOTO_SRC)/../../include)
+ccflags-y += -I$(MOTO_INC)
+obj-m += sensors_class.o

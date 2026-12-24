@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Moto G32 (devon) fpc1020_mmi - ported from the Motorola 4.19 tree
+# (drivers/input/misc/fpc_fps_mmi) to the SM6225 5.15 external-module build.
+MOTO_SRC := $(if $(filter /%,$(src)),$(src),$(srctree)/$(src))
+MOTO_INC := $(abspath $(MOTO_SRC)/../../include)
+ccflags-y += -I$(MOTO_INC)
+ccflags-y += -DSUPPORT_PIN_CTRL
+obj-m += fpc1020_mmi.o
+fpc1020_mmi-objs := fpc1020_tee.o

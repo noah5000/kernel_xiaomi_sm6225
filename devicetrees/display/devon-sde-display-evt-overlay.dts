@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Moto G32 (devon) EVT (board-id 0xA000) display techpack overlay.
+ * Merged into devon-evt.dtbo together with the camera and audio overlays.
+ */
+
+/dts-v1/;
+/plugin/;
+
+#include "khaje-sde-display.dtsi"
+#include "devon-sde-display-common.dtsi"
+#include "devon-sde-display-evt.dtsi"
+
+/ {
+	model = "devon";
+	compatible = "qcom,khaje-devon", "qcom,khaje-moto", "qcom,khaje";
+	qcom,msm-id = <518 0x10000>;
+	qcom,board-id = <0 0xA000>;
+};
