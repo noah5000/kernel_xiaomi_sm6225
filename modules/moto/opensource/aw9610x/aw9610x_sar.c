@@ -37,8 +37,6 @@
 #include <linux/input/aw9610x.h>
 #include <linux/input/aw9610x_reg.h>
 
-#include "base.h"
-
 #define AW9610X_I2C_NAME "aw9610x_sar"
 #define AW9610X_DRIVER_VERSION "v0.1.9.3"
 
