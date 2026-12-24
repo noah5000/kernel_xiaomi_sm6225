@@ -178,6 +178,12 @@ enum power_supply_property {
 	POWER_SUPPLY_PROP_MODEL_NAME,
 	POWER_SUPPLY_PROP_MANUFACTURER,
 	POWER_SUPPLY_PROP_SERIAL_NUMBER,
+	/*
+	 * Legacy QCOM/MMI properties used by the Moto charger drivers.
+	 * Appended after the mainline properties so existing values stay stable.
+	 */
+	POWER_SUPPLY_PROP_CHARGING_ENABLED,
+	POWER_SUPPLY_PROP_REAL_TYPE,
 };
 
 enum power_supply_type {

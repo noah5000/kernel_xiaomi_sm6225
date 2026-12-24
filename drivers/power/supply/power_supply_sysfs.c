@@ -212,6 +212,9 @@ static struct power_supply_attr power_supply_attrs[] = {
 	POWER_SUPPLY_ATTR(MODEL_NAME),
 	POWER_SUPPLY_ATTR(MANUFACTURER),
 	POWER_SUPPLY_ATTR(SERIAL_NUMBER),
+	/* Legacy QCOM/MMI properties used by the Moto charger drivers */
+	POWER_SUPPLY_ATTR(CHARGING_ENABLED),
+	POWER_SUPPLY_ATTR(REAL_TYPE),
 };
 
 static struct attribute *
