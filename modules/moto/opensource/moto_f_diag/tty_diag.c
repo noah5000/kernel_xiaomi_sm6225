@@ -185,7 +185,7 @@ static int diag_tty_write(struct tty_struct *tty,
 	return len;
 }
 
-static int diag_tty_write_room(struct tty_struct *tty)
+static unsigned int diag_tty_write_room(struct tty_struct *tty)
 {
 	if ((d_req_ptr == NULL) || legacy_ch.priv_usb)
 		return 0;
@@ -193,7 +193,7 @@ static int diag_tty_write_room(struct tty_struct *tty)
 		return d_req_ptr->length;
 }
 
-static int diag_tty_chars_in_buffer(struct tty_struct *tty)
+static unsigned int diag_tty_chars_in_buffer(struct tty_struct *tty)
 {
 	/* Data is always written when available, this should be changed if
 	   write to userspace is changed to delayed work */
