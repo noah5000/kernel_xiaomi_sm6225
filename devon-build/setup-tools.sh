@@ -66,7 +66,11 @@ if [ ! -x "$BIN/ufdt_apply_overlay" ] || [ ! -f "$BIN/mkdtboimg.py" ]; then
 fi
 
 # 3) AOSP mkbootimg/unpack_bootimg (for later boot/vendor_boot repack)
-if [ ! -d "$TOOLS/mkbootimg" ]; then
+if [ ! -d "$TOOLS/mkbootimg" ] || [ ! -f "$TOOLS/mkbootimg/mkbootimg.py" ]; then
+	if [ -d "$TOOLS/mkbootimg" ]; then
+		say "removing incomplete mkbootimg clone"
+		rm -rf "$TOOLS/mkbootimg"
+	fi
 	say "cloning AOSP mkbootimg -> $TOOLS/mkbootimg"
 	git clone --depth 1 -b lineage-23.0 \
 		https://github.com/LineageOS/android_system_tools_mkbootimg.git "$TOOLS/mkbootimg"
