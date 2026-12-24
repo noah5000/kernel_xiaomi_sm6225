@@ -1081,6 +1081,7 @@ config QCOM_CPU_VENDOR_HOOKS
 config QCOM_PANEL_EVENT_NOTIFIER
 	tristate "panel event notifier"
 	depends on DRM
+	select DRM_PANEL
 	help
 	Enabling this option adds panel event notifier driver.
 	This driver is responsible for notifying clients interested in display

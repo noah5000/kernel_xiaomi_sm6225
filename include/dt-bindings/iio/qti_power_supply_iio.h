@@ -281,4 +281,35 @@
 #define PSY_IIO_WARM_TEMP			0xff
 #define PSY_IIO_FG_RESET_CLOCK			0x100
 
+/*
+ * Motorola MMI channel IDs used by the ported devon charger/fuel-gauge
+ * drivers.  Mapped to the 0x120..0x138 range here because the Xiaomi
+ * 5.15 header already uses 0x100.
+ */
+#define PSY_IIO_MMI_CP_INPUT_CURRENT_NOW		0x120
+#define PSY_IIO_MMI_CP_INPUT_VOLTAGE_NOW		0x121
+#define PSY_IIO_MMI_CP_STATUS1				0x122
+#define PSY_IIO_MMI_CP_CLEAR_ERROR			0x123
+#define PSY_IIO_MMI_QC3P_POWER				0x124
+#define PSY_IIO_MMI_OTG_ENABLE				0x125
+#define PSY_IIO_INPUT_VOLTAGE_LIMIT			0x126
+#define PSY_IIO_MANUFACTURER				0x127
+#define PSY_IIO_MODEL_NAME				0x128
+#define PSY_IIO_CP_CLEAR_ERROR				0x129
+#define PSY_IIO_INPUT_CURRENT_SETTLED			0x12a
+#define PSY_IIO_QC3P_REAL_TYPE				0x12b
+#define PSY_IIO_QC3P_POWER				0x12c
+#define PSY_IIO_BATTERY_DP_DM				0x12d
+#define PSY_IIO_START_DETECTION				0x12e
+#define PSY_IIO_USB_CHARGING_ENABLED			0x12f
+#define PSY_IIO_DETECTION_READY				0x130
+#define PSY_IIO_QC3P_START_POLICY			0x131
+#define PSY_IIO_QC3P_FIRMWARE_NUM			0x132
+#define PSY_IIO_USB_TERMINATION_ENABLED			0x133
+#define PSY_IIO_START_BC12_DETECTION			0x134
+#define PSY_IIO_DETECTION_BC12_READY			0x135
+#define PSY_IIO_READ_USBIN_VOLTAGE			0x136
+#define PSY_IIO_MMI_PD_VDM_VERIFY			0x137
+#define PSY_IIO_BC12_CHG_TYPE				0x138
+
 #endif /* __QTI_POWER_SUPPLY_IIO_H__ */
