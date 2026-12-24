@@ -65,6 +65,7 @@ MODORDER=(
 	sgm4154x_chg_mmi
 	st21nfc
 	aw9610x
+	mmi_relay
 	touchscreen_mmi
 	focaltech_0flash_v2_mmi
 	ili9882_mmi
