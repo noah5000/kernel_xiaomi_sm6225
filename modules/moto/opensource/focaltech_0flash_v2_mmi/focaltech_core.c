@@ -1812,7 +1812,6 @@ int drm_notifier_callback(struct notifier_block *self,
 	return 0;
 }
 #endif
-#endif
 #elif defined(CONFIG_FB)
 static int fb_notifier_callback(struct notifier_block *self,
                                 unsigned long event, void *data)
