@@ -50,13 +50,18 @@ if [ ! -x "$BIN/ufdt_apply_overlay" ] || [ ! -f "$BIN/mkdtboimg.py" ]; then
 			"$TOOLS/dtc"/libfdt/fdt*.c
 	fi
 	if [ ! -f "$BIN/mkdtboimg.py" ]; then
-		say "fetching mkdtboimg.py"
-		curl -fsSL \
-			"https://raw.githubusercontent.com/LineageOS/android_system_libufdt/lineage-24.0/utils/src/mkdtboimg.py" \
-			-o "$BIN/mkdtboimg.py" \
-			|| curl -fsSL \
-			"https://raw.githubusercontent.com/aosp-mirror/platform_system_libufdt/master/utils/src/mkdtboimg.py" \
-			-o "$BIN/mkdtboimg.py"
+		if [ -f "$TOOLS/libufdt/utils/src/mkdtboimg.py" ]; then
+			say "using mkdtboimg.py from the libufdt clone"
+			cp -f "$TOOLS/libufdt/utils/src/mkdtboimg.py" "$BIN/"
+		else
+			say "fetching mkdtboimg.py"
+			curl -fsSL --connect-timeout 10 --max-time 60 \
+				"https://raw.githubusercontent.com/LineageOS/android_system_libufdt/lineage-24.0/utils/src/mkdtboimg.py" \
+				-o "$BIN/mkdtboimg.py" \
+				|| curl -fsSL --connect-timeout 10 --max-time 60 \
+				"https://raw.githubusercontent.com/aosp-mirror/platform_system_libufdt/master/utils/src/mkdtboimg.py" \
+				-o "$BIN/mkdtboimg.py"
+		fi
 	fi
 fi
 
