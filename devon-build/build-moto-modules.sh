@@ -54,6 +54,7 @@ fi
 #   mmi_info           -> st21nfc
 #   sensors_class      -> aw9610x, touchscreen_mmi, focaltech, ili9882, nova
 MODORDER=(
+	adapter_class
 	sensors_class
 	mmi_annotate
 	mmi_info
@@ -86,6 +87,11 @@ MODORDER=(
 	indicator_pwm
 )
 
+# Feed every previously built module's Module.symvers into modpost so modules
+# can resolve symbols exported by sibling Moto modules (adapter_class,
+# mmi_annotate, mmi_charger, ...). MODORDER is topological, so providers come
+# before consumers.
+EXTRA_SYMS=()
 for m in "${MODORDER[@]}"; do
 	dir="$MODS/moto/opensource/$m"
 	if [ ! -d "$dir" ]; then
@@ -93,7 +99,10 @@ for m in "${MODORDER[@]}"; do
 		exit 1
 	fi
 	echo "=== moto/$m"
-	"${MAKE[@]}" M="$dir" modules
+	"${MAKE[@]}" M="$dir" KBUILD_EXTRA_SYMBOLS="${EXTRA_SYMS[*]:-}" modules
+	if [ -f "$dir/Module.symvers" ]; then
+		EXTRA_SYMS+=("$dir/Module.symvers")
+	fi
 done
 
 DEST=${KO_OUT:-$MODS/out-moto}
