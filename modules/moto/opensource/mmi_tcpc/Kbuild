@@ -6,6 +6,7 @@ MOTO_INC := $(abspath $(MOTO_SRC)/../../include)
 ccflags-y += -I$(MOTO_INC)
 ccflags-y += -I$(MOTO_SRC)/inc
 ccflags-y += -DCONFIG_RT_REGMAP -DCONFIG_PD_DBG_INFO -DCONFIG_USB_POWER_DELIVERY
+ccflags-y += -DCONFIG_TCPC_CLASS -DCONFIG_TCPC_MAX_POLLING_COUNT=130
 obj-m += tcpc_sgm7220.o
 tcpc_class-objs := tcpci_core.o tcpci_typec.o tcpci_timer.o tcpm.o tcpci.o \
 	pd_dbg_info.o tcpci_alert.o rt-regmap.o tcpci_dual_role.o \
