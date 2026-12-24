@@ -20,6 +20,7 @@
 #include <linux/of_device.h>
 #include <linux/mutex.h>
 #include <linux/power_supply.h>
+#include <linux/qti_power_supply.h>
 #include <linux/interrupt.h>
 #include <linux/irq.h>
 #include <linux/of_gpio.h>
@@ -2136,9 +2137,9 @@ static int get_charger_type(struct rt9471_chip *chip)
 			break;
 
 		case POWER_SUPPLY_TYPE_USB_DCP:
-		case POWER_SUPPLY_TYPE_USB_HVDCP:
-		case POWER_SUPPLY_TYPE_USB_HVDCP_3:
-		case POWER_SUPPLY_TYPE_USB_HVDCP_3P5:
+		case QTI_POWER_SUPPLY_TYPE_USB_HVDCP:
+		case QTI_POWER_SUPPLY_TYPE_USB_HVDCP_3:
+		case QTI_POWER_SUPPLY_TYPE_USB_HVDCP_3P5:
 			usb_type = POWER_SUPPLY_USB_TYPE_DCP;
 			break;
 
@@ -2851,17 +2852,17 @@ static int mmi_hvdcp_detect_kthread(void *param)
 
 		switch(ret) {
 			case WT_CHG_TYPE_QC2:
-				charger_type = POWER_SUPPLY_TYPE_USB_HVDCP;
+				charger_type = QTI_POWER_SUPPLY_TYPE_USB_HVDCP;
 				dev_info(chip->dev, "HDVCP 2.0 detected\n");
 				break;
 			case WT_CHG_TYPE_QC3:
 			case WT_CHG_TYPE_QC3P_18W:
-				charger_type = POWER_SUPPLY_TYPE_USB_HVDCP_3;
+				charger_type = QTI_POWER_SUPPLY_TYPE_USB_HVDCP_3;
 				dev_info(chip->dev, "HDVCP 3.0 or qc3p 18W detected\n");
 				break;
 			case WT_CHG_TYPE_QC3P_27W:
 				dev_err(chip->dev, "QC3P 27W have been detected !\n");
-				charger_type = POWER_SUPPLY_TYPE_USB_HVDCP_3P5;
+				charger_type = QTI_POWER_SUPPLY_TYPE_USB_HVDCP_3P5;
 #ifdef CONFIG_MMI_QC3P_TURBO_CHARGER
 				qc3p_update_policy(chip);
 #endif
@@ -2915,7 +2916,7 @@ static void rt9471_recheck_charger_type_workfunc(struct work_struct *work)
 		case WT_CHG_TYPE_FC:
 		case WT_CHG_TYPE_OCP:
 			dev_err(chip->dev, "rerun, float type have been detected !\n");
-			chip->real_charger_type = POWER_SUPPLY_TYPE_USB_FLOAT;
+			chip->real_charger_type = QTI_POWER_SUPPLY_TYPE_USB_FLOAT;
 			break;
 		case WT_CHG_TYPE_SDP:
 			dev_err(chip->dev, "rerun, SDP have been detected !\n");
@@ -2964,7 +2965,7 @@ static void rt9471_plug_in_func(struct rt9471_chip *chip)
 		case WT_CHG_TYPE_FC:
 		case WT_CHG_TYPE_OCP:
 			dev_err(chip->dev, "float type have been detected !\n");
-			chip->real_charger_type = POWER_SUPPLY_TYPE_USB_FLOAT;
+			chip->real_charger_type = QTI_POWER_SUPPLY_TYPE_USB_FLOAT;
 			break;
 		case WT_CHG_TYPE_SDP:
 			dev_err(chip->dev, "SDP have been detected !\n");
@@ -2994,7 +2995,7 @@ static void rt9471_plug_in_func(struct rt9471_chip *chip)
 	charger_dev_notify(chip->chg_dev);
 
 	if (chip->real_charger_type == POWER_SUPPLY_TYPE_USB ||
-		chip->real_charger_type == POWER_SUPPLY_TYPE_USB_FLOAT ||
+		chip->real_charger_type == QTI_POWER_SUPPLY_TYPE_USB_FLOAT ||
 		(chip->real_charger_type == POWER_SUPPLY_TYPE_UNKNOWN && chip->state.online == true)) {
 		schedule_delayed_work(&chip->recheck_charger_work, 3*HZ);
 	}

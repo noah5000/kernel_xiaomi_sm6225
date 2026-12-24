@@ -4,5 +4,9 @@
 MOTO_SRC := $(if $(filter /%,$(src)),$(src),$(srctree)/$(src))
 MOTO_INC := $(abspath $(MOTO_SRC)/../../include)
 ccflags-y += -I$(MOTO_INC)
+# From devon-default.config: QC3P/WT6670/Z350 detection and SGM41513 are
+# enabled on devon.
+ccflags-y += -DCONFIG_MMI_QC3P_WT6670_DETECTED -DCONFIG_MMI_QC3P_TURBO_CHARGER
+ccflags-y += -DCONFIG_MMI_QC3P_Z350_DETECTED -DCONFIG_MMI_SGM41513_CHARGER
 obj-m += sgm4154x_charger.o
 KBUILD_EXTRA_SYMBOLS += $(wildcard $(abspath $(MOTO_SRC)/../mmi_charger/Module.symvers) $(abspath $(MOTO_SRC)/../mmi_discrete_charger/Module.symvers))
