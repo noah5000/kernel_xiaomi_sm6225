@@ -68,10 +68,8 @@ fi
 # 3) AOSP mkbootimg/unpack_bootimg (for later boot/vendor_boot repack)
 if [ ! -d "$TOOLS/mkbootimg" ]; then
 	say "cloning AOSP mkbootimg -> $TOOLS/mkbootimg"
-	git clone --depth 1 -b lineage-24.0 \
-		https://github.com/LineageOS/android_system_tools_mkbootimg.git "$TOOLS/mkbootimg" \
-		|| git clone --depth 1 \
-		https://github.com/aosp-mirror/platform_system_tools_mkbootimg.git "$TOOLS/mkbootimg"
+	git clone --depth 1 -b lineage-23.0 \
+		https://github.com/LineageOS/android_system_tools_mkbootimg.git "$TOOLS/mkbootimg"
 fi
 for f in mkbootimg.py unpack_bootimg.py mkbootimg_utils.py bootimg_utils.py dtb.py; do
 	if [ -f "$TOOLS/mkbootimg/$f" ]; then
