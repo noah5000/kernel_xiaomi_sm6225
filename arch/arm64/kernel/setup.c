@@ -31,6 +31,9 @@
 #include <linux/psci.h>
 #include <linux/sched/task.h>
 #include <linux/mm.h>
+#ifdef CONFIG_ARM64_EMBEDDED_DEVON_DTB
+#include <linux/libfdt.h>
+#endif
 
 #include <asm/acpi.h>
 #include <asm/fixmap.h>
@@ -211,6 +214,146 @@ static void __init setup_machine_fdt(phys_addr_t dt_phys)
 	dump_stack_set_arch_desc("%s (DT)", name);
 }
 
+#ifdef CONFIG_ARM64_EMBEDDED_DEVON_DTB
+extern char __dtb_devon_begin[];
+
+/*
+ * Replace the bootloader's device tree with the devon DTB linked into the
+ * kernel image.  Hardware description comes from the embedded blob; the
+ * bootloader's blob is still the authority for the boot-time state that is
+ * patched at boot time: the kernel command line, the initrd location and the
+ * memory banks.
+ */
+struct devon_boot_fdt {
+	char bootargs[COMMAND_LINE_SIZE];
+	char initrd_start[8];
+	char initrd_end[8];
+	char memreg[256];
+	int bootargs_len;
+	int initrd_start_len;
+	int initrd_end_len;
+	int memreg_len;
+};
+
+static struct devon_boot_fdt devon_boot_state __initdata;
+
+/*
+ * Save the properties the bootloader patches into its own FDT.  This has to
+ * happen before the fixmap slot is remapped to the embedded DTB.
+ */
+static void __init devon_parse_boot_fdt(const void *blob,
+					struct devon_boot_fdt *state)
+{
+	const void *prop;
+	int chosen, memory, len;
+
+	memset(state, 0, sizeof(*state));
+	if (!blob || fdt_check_header(blob))
+		return;
+
+	chosen = fdt_path_offset(blob, "/chosen");
+	if (chosen >= 0) {
+		prop = fdt_getprop(blob, chosen, "bootargs", &len);
+		if (prop && len > 0) {
+			if (len > sizeof(state->bootargs))
+				len = sizeof(state->bootargs);
+			memcpy(state->bootargs, prop, len);
+			state->bootargs_len = len;
+		}
+		prop = fdt_getprop(blob, chosen, "linux,initrd-start", &len);
+		if (prop && len > 0 && len <= sizeof(state->initrd_start)) {
+			memcpy(state->initrd_start, prop, len);
+			state->initrd_start_len = len;
+		}
+		prop = fdt_getprop(blob, chosen, "linux,initrd-end", &len);
+		if (prop && len > 0 && len <= sizeof(state->initrd_end)) {
+			memcpy(state->initrd_end, prop, len);
+			state->initrd_end_len = len;
+		}
+	} else {
+		pr_warn("devon-dtb: no /chosen in bootloader FDT\n");
+	}
+
+	memory = fdt_path_offset(blob, "/memory");
+	if (memory >= 0) {
+		prop = fdt_getprop(blob, memory, "reg", &len);
+		if (prop && len > 0 && len <= sizeof(state->memreg)) {
+			memcpy(state->memreg, prop, len);
+			state->memreg_len = len;
+		}
+	} else {
+		pr_warn("devon-dtb: no /memory in bootloader FDT\n");
+	}
+}
+
+static void __init devon_apply_boot_fdt(void *fdt,
+					const struct devon_boot_fdt *state)
+{
+	int chosen, memory, ret;
+
+	chosen = fdt_path_offset(fdt, "/chosen");
+	if (chosen < 0)
+		chosen = fdt_add_subnode(fdt, 0, "chosen");
+	if (chosen >= 0) {
+		if (state->bootargs_len) {
+			ret = fdt_setprop(fdt, chosen, "bootargs",
+					  state->bootargs, state->bootargs_len);
+			if (ret)
+				pr_err("devon-dtb: set bootargs failed (%d)\n", ret);
+		}
+		if (state->initrd_start_len) {
+			ret = fdt_setprop(fdt, chosen, "linux,initrd-start",
+					  state->initrd_start,
+					  state->initrd_start_len);
+			if (ret)
+				pr_err("devon-dtb: set initrd-start failed (%d)\n", ret);
+		}
+		if (state->initrd_end_len) {
+			ret = fdt_setprop(fdt, chosen, "linux,initrd-end",
+					  state->initrd_end,
+					  state->initrd_end_len);
+			if (ret)
+				pr_err("devon-dtb: set initrd-end failed (%d)\n", ret);
+		}
+	} else {
+		pr_err("devon-dtb: no /chosen in embedded DTB\n");
+	}
+
+	memory = fdt_path_offset(fdt, "/memory");
+	if (memory >= 0 && state->memreg_len) {
+		ret = fdt_setprop(fdt, memory, "reg",
+				  state->memreg, state->memreg_len);
+		if (ret)
+			pr_err("devon-dtb: set memory reg failed (%d)\n", ret);
+	} else if (memory < 0) {
+		pr_err("devon-dtb: no /memory in embedded DTB\n");
+	}
+}
+
+static void __init setup_machine_fdt_devon(void)
+{
+	const void *blob = get_early_fdt_ptr();
+	phys_addr_t dt_phys = __pa_symbol(__dtb_devon_begin);
+	void *fdt;
+	int size;
+
+	/* Parse the bootloader FDT before the fixmap slot gets remapped. */
+	devon_parse_boot_fdt(blob, &devon_boot_state);
+
+	/*
+	 * Map the embedded DTB writable through the FDT fixmap slot so the
+	 * bootloader's /chosen and /memory properties can be copied into it.
+	 */
+	fdt = fixmap_remap_fdt(dt_phys, &size, PAGE_KERNEL);
+	if (fdt)
+		devon_apply_boot_fdt(fdt, &devon_boot_state);
+	else
+		pr_warn("devon-dtb: cannot map embedded DTB\n");
+
+	setup_machine_fdt(dt_phys);
+}
+#endif
+
 static void __init request_standard_resources(void)
 {
 	struct memblock_region *region;
@@ -309,7 +452,11 @@ void __init __no_sanitize_address setup_arch(char **cmdline_p)
 	early_fixmap_init();
 	early_ioremap_init();
 
+#ifdef CONFIG_ARM64_EMBEDDED_DEVON_DTB
+	setup_machine_fdt_devon();
+#else
 	setup_machine_fdt(__fdt_pointer);
+#endif
 
 	/*
 	 * Initialise the static keys early as they may be enabled by the
@@ -346,8 +493,14 @@ void __init __no_sanitize_address setup_arch(char **cmdline_p)
 	/* Parse the ACPI tables for possible boot-time configuration */
 	acpi_boot_table_init();
 
-	if (acpi_disabled)
+	if (acpi_disabled) {
+#ifdef CONFIG_ARM64_EMBEDDED_DEVON_DTB
+		/* The embedded blob lives in .init, so keep a persistent copy. */
+		unflatten_and_copy_device_tree();
+#else
 		unflatten_device_tree();
+#endif
+	}
 
 	bootmem_init();
 

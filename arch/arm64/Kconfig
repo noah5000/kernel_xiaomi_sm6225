@@ -2299,6 +2299,21 @@ if CRYPTO
 source "arch/arm64/crypto/Kconfig"
 endif
 
+config ARM64_EMBEDDED_DEVON_DTB
+	bool "Embed the Moto G32 (devon) device tree in the kernel image"
+	depends on OF_EARLY_FLATTREE
+	select LIBFDT
+	help
+	  Link the merged devon device tree blob (arch/arm64/kernel/devon.dtb,
+	  produced by devon-build/build-devon-dtb.sh) into the kernel image and
+	  use it as the primary device tree at boot.  The bootargs, initrd
+	  location and memory banks are inherited from the device tree supplied
+	  by the bootloader.
+
+	  This is needed to boot the 5.15 devon kernel from a v3 Android boot
+	  image via "fastboot boot", where the installed vendor_boot partition
+	  only provides a 4.19 device tree.
+
 config FACTORY_BUILD
 	bool "distiguish factory version from dev version"
 	default n

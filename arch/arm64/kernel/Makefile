@@ -38,6 +38,13 @@ OBJCOPYFLAGS := --prefix-symbols=__efistub_
 $(obj)/%.stub.o: $(obj)/%.o FORCE
 	$(call if_changed,objcopy)
 
+# Merged devon DTB embedded in the kernel image (prepared by devon-build).
+obj-$(CONFIG_ARM64_EMBEDDED_DEVON_DTB)	+= devon.dtb.o
+
+# devon.dtb is copied into the object tree by devon-build/build-kernel.sh.
+$(obj)/devon.dtb: FORCE
+	$(Q)test -f $@ || { echo "ERROR: $@ missing; run devon-build/build-kernel.sh" >&2; exit 1; }
+
 obj-$(CONFIG_COMPAT)			+= sys32.o signal32.o			\
 					   sys_compat.o
 obj-$(CONFIG_COMPAT)			+= sigreturn32.o
