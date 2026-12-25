@@ -21,6 +21,20 @@ fi
 echo "=== configuring (vendor/devon_defconfig) -> $O/.config"
 make -C "$ROOT" O="$O" "${MAKE_FLAGS[@]}" "$@" vendor/devon_defconfig
 
+# The embedded-DTB option links $O/arch/arm64/kernel/devon.dtb into the Image.
+# Prepare it from the merged devon DTB (variant defaults to pvt; override with
+# DEVON_VARIANT=evt|dvt2|pvt).
+if grep -q '^CONFIG_ARM64_EMBEDDED_DEVON_DTB=y' "$O/.config"; then
+	VARIANT=${DEVON_VARIANT:-pvt}
+	"$ROOT/devon-build/build-devon-dtb.sh" "$VARIANT"
+	EMBED=$ROOT/devicetrees/out/merged/devon-$VARIANT-merged.dtb
+	mkdir -p "$O/arch/arm64/kernel"
+	if ! cmp -s "$EMBED" "$O/arch/arm64/kernel/devon.dtb" 2>/dev/null; then
+		cp -f "$EMBED" "$O/arch/arm64/kernel/devon.dtb"
+	fi
+	echo "=== embedded DTB ($VARIANT) -> $O/arch/arm64/kernel/devon.dtb"
+fi
+
 echo "=== building Image + modules (-j$JOBS)"
 make -C "$ROOT" O="$O" "${MAKE_FLAGS[@]}" -j"$JOBS" "$@" Image modules
 
