@@ -7,6 +7,7 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+export KERNEL_SRC="$ROOT"
 O=${O:-$ROOT/out/kernel}
 MODS=$ROOT/modules
 Q=$MODS/qcom/opensource
