@@ -1425,6 +1425,37 @@ void *__init fixmap_remap_fdt(phys_addr_t dt_phys, int *size, pgprot_t prot)
 	return dt_virt;
 }
 
+#ifdef CONFIG_ARM64_4K_PAGES
+/*
+ * Tear down the FDT mapping in the fixmap slot before mapping a different
+ * physical blob into it.
+ *
+ * fixmap_remap_fdt() only updates the protection of an existing mapping
+ * (the same physical FDT).  With 4K pages the slot is backed by 2M block
+ * mappings and the arm64 page-table code does not allow changing the output
+ * address of a live block mapping without break-before-make.  Clear the
+ * two PMD slots covering the FDT window and invalidate the stale TLB
+ * entries so a new blob can be mapped cleanly.
+ */
+void __init fixmap_unmap_fdt(void)
+{
+	const u64 dt_virt_base = __fix_to_virt(FIX_FDT);
+	const u64 dt_virt_end = dt_virt_base + FIX_FDT_SIZE;
+	u64 addr;
+
+	BUILD_BUG_ON(dt_virt_base % PMD_SIZE);
+
+	for (addr = dt_virt_base; addr < dt_virt_end; addr += PMD_SIZE) {
+		pmd_t *pmdp = fixmap_pmd(addr);
+
+		if (!pmd_none(READ_ONCE(*pmdp)))
+			pmd_clear(pmdp);
+	}
+
+	flush_tlb_kernel_range(dt_virt_base, dt_virt_end);
+}
+#endif /* CONFIG_ARM64_4K_PAGES */
+
 int pud_set_huge(pud_t *pudp, phys_addr_t phys, pgprot_t prot)
 {
 	pud_t new_pud = pfn_pud(__phys_to_pfn(phys), mk_pud_sect_prot(prot));

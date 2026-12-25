@@ -2301,7 +2301,7 @@ endif
 
 config ARM64_EMBEDDED_DEVON_DTB
 	bool "Embed the Moto G32 (devon) device tree in the kernel image"
-	depends on OF_EARLY_FLATTREE
+	depends on OF_EARLY_FLATTREE && ARM64_4K_PAGES
 	select LIBFDT
 	help
 	  Link the merged devon device tree blob (arch/arm64/kernel/devon.dtb,

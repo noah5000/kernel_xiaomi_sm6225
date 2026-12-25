@@ -341,6 +341,14 @@ static void __init setup_machine_fdt_devon(void)
 	devon_parse_boot_fdt(blob, &devon_boot_state);
 
 	/*
+	 * The FDT fixmap slot currently maps the bootloader FDT as a live 2M
+	 * block mapping.  Tear it down (with TLB invalidation) before mapping
+	 * the embedded DTB, whose physical address is in a different block;
+	 * arm64 rejects changing the output address of a live block mapping.
+	 */
+	fixmap_unmap_fdt();
+
+	/*
 	 * Map the embedded DTB writable through the FDT fixmap slot so the
 	 * bootloader's /chosen and /memory properties can be copied into it.
 	 */
