@@ -80,6 +80,11 @@ for f in mkbootimg.py unpack_bootimg.py mkbootimg_utils.py bootimg_utils.py dtb.
 		cp -f "$TOOLS/mkbootimg/$f" "$BIN/"
 	fi
 done
+# mkbootimg.py imports the gki package (generate_gki_certificate)
+if [ -d "$TOOLS/mkbootimg/gki" ]; then
+	rm -rf "$BIN/gki"
+	cp -rf "$TOOLS/mkbootimg/gki" "$BIN/"
+fi
 
 chmod +x "$BIN"/*.py 2>/dev/null || true
 
