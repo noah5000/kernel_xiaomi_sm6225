@@ -145,7 +145,7 @@ else
 	python3 "$BIN/mkbootimg.py" \
 		--header_version 3 --os_version 17.0.0 --os_patch_level 2026-11 \
 		--kernel "$IMAGE" --ramdisk "$WORK/ramdisk" \
-		--cmdline 'androidboot.force_normal_boot=1 ignore_loglevel' \
+		--cmdline 'androidboot.force_normal_boot=1 ignore_loglevel printk.devkmsg=on' \
 		-o "$WORK/image.raw"
 fi
 
