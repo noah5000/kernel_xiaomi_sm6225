@@ -6,6 +6,7 @@
 #include <linux/printk.h>
 #include <linux/kallsyms.h>
 #include <linux/slab.h>
+#include <linux/io.h>
 #include <asm/memory.h>
 #include <asm/sections.h>
 #include <linux/mm.h>
@@ -50,7 +51,7 @@ static int last_kmsg_init(void)
 int last_kmsg_driver_init(void)
 {
 	int ret;
-	void *cpy;
+	void *src;
 	struct device_node *node;
 	struct resource resource;
 	struct reserved_mem *rmem = NULL;
@@ -87,16 +88,31 @@ int last_kmsg_driver_init(void)
 	ret = of_property_read_u32(node, "console-size", &size);
 	if (!ret && size > 0) {
 		console_bufsize = size;
-		console_buffer=(char *)kmalloc(console_bufsize, GFP_KERNEL);
-		if(!console_buffer){
-                  	pr_err("Failed to get console_buffer\n");
-                }
-		cpy = memcpy(console_buffer, phys_to_virt(paddr),console_bufsize);
-          	if(!cpy){
-                  	pr_err("Failed to memcpy console_buffer\n");
-                }
+		console_buffer = kvmalloc(console_bufsize, GFP_KERNEL);
+		if (!console_buffer) {
+			pr_err("Failed to get console_buffer\n");
+			console_bufsize = 0;
+			goto out;
+		}
+
+		/*
+		 * ramoops is reserved with no-map, so its physical range is not
+		 * part of the kernel linear map on arm64.  Map it explicitly
+		 * instead of using phys_to_virt(), which faults on no-map memory.
+		 */
+		src = memremap(paddr, console_bufsize, MEMREMAP_WB);
+		if (!src) {
+			pr_err("Failed to map ramoops console region\n");
+			kvfree(console_buffer);
+			console_buffer = NULL;
+			console_bufsize = 0;
+			goto out;
+		}
+		memcpy(console_buffer, src, console_bufsize);
+		memunmap(src);
 	}
 
+out:
 	last_kmsg_init();
 	return 0;
 }
