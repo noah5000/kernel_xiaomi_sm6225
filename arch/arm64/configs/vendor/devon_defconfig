@@ -625,7 +625,8 @@ CONFIG_USB_CONFIGFS_F_CDEV=m
 CONFIG_USB_CONFIGFS_F_CCID=m
 CONFIG_USB_CONFIGFS_F_QDSS=m
 CONFIG_USB_CONFIGFS_F_GSI=m
-CONFIG_USB_CONFIGFS_F_DIAG=m
+# In-tree usb_f_diag conflicts with moto_f_diag (same exported symbols); devon uses moto_f_diag.
+# CONFIG_USB_CONFIGFS_F_DIAG is not set
 CONFIG_TYPEC=y
 CONFIG_TYPEC_TCPM=y
 CONFIG_TYPEC_TCPCI=y

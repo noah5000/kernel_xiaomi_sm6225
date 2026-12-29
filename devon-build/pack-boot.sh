@@ -37,6 +37,10 @@ RAMDISK_IN=$MIST/boot_unpacked/ramdisk
 MOTO_KO=${MOTO_KO:-$ROOT/modules/out-moto}
 TECH_KO=${TECH_KO:-$ROOT/modules/out-tech}
 FSTAB=$ROOT/devon-build/fstab.qcom
+# In-tree usb_f_diag exports the same symbols as Moto's moto_f_diag and is not
+# needed on devon (moto_f_diag provides the diag USB function). Loading both
+# makes init fail its module-load phase and reboot into recovery.
+SKIP_MODULES=${SKIP_MODULES:-usb_f_diag.ko}
 
 [ -f "$IMAGE" ] || { echo "error: missing $IMAGE; run ./devon-build/build-kernel.sh" >&2; exit 1; }
 [ -f "$RAMDISK_IN" ] || { echo "error: missing $RAMDISK_IN (Mist boot ramdisk); extract mist.tar.gz into $MIST" >&2; exit 1; }
@@ -78,6 +82,9 @@ declare -A seen=()
 count=0
 while IFS= read -r -d '' ko; do
 	b=$(basename "$ko")
+	case " $SKIP_MODULES " in
+	*" $b "*) echo "skipping $b (superseded by Moto module)"; continue ;;
+	esac
 	if [ -n "${seen[$b]:-}" ]; then
 		if cmp -s "$ko" "${seen[$b]}"; then
 			continue
