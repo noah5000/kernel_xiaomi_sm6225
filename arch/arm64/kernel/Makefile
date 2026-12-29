@@ -45,6 +45,22 @@ obj-$(CONFIG_ARM64_EMBEDDED_DEVON_DTB)	+= devon.dtb.o
 $(obj)/devon.dtb: FORCE
 	$(Q)test -f $@ || { echo "ERROR: $@ missing; run devon-build/build-kernel.sh" >&2; exit 1; }
 
+# The embedded DTB stays initial_boot_params for the whole uptime and
+# reserved_mem[].name points into its strings block, so it must live in
+# permanent .rodata rather than .dtb.init.rodata (freed by free_initmem()).
+$(obj)/devon.dtb.S: $(obj)/devon.dtb FORCE
+	$(Q){ \
+	echo '\#include <asm-generic/vmlinux.lds.h>'; \
+	echo '.section .rodata.devon_dtb,"a"'; \
+	echo '.balign STRUCT_ALIGNMENT'; \
+	echo '.global __dtb_devon_begin'; \
+	echo '__dtb_devon_begin:'; \
+	echo '.incbin "$<"'; \
+	echo '__dtb_devon_end:'; \
+	echo '.global __dtb_devon_end'; \
+	echo '.balign STRUCT_ALIGNMENT'; \
+	} > $@
+
 obj-$(CONFIG_COMPAT)			+= sys32.o signal32.o			\
 					   sys_compat.o
 obj-$(CONFIG_COMPAT)			+= sigreturn32.o
