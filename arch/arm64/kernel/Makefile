@@ -50,7 +50,7 @@ $(obj)/devon.dtb: FORCE
 # permanent .rodata rather than .dtb.init.rodata (freed by free_initmem()).
 $(obj)/devon.dtb.S: $(obj)/devon.dtb FORCE
 	$(Q){ \
-	echo '\#include <asm-generic/vmlinux.lds.h>'; \
+	echo '#include <asm-generic/vmlinux.lds.h>'; \
 	echo '.section .rodata.devon_dtb,"a"'; \
 	echo '.balign STRUCT_ALIGNMENT'; \
 	echo '.global __dtb_devon_begin'; \
