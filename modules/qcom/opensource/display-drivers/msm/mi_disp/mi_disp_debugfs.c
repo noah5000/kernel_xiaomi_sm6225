@@ -197,8 +197,10 @@ static int mi_disp_debugfs_esd_sw_init(void *d_display, int disp_id)
 			dd_ptr, &esd_sw_debugfs_fops);
 
 		if (IS_ERR_OR_NULL(disp_debugfs.esd_sw[disp_id])) {
-			DISP_ERROR("create debugfs entry failed for %s\n", esd_sw_str[disp_id]);
-			ret = -ENODEV;
+			/* debugfs is optional (e.g. CONFIG_DEBUG_FS=n): do not fail display attach */
+			DISP_INFO("debugfs entry %s unavailable, skip\n", esd_sw_str[disp_id]);
+			disp_debugfs.esd_sw[disp_id] = NULL;
+			ret = 0;
 		} else {
 			DISP_INFO("create debugfs %s success!\n", esd_sw_str[disp_id]);
 			ret = 0;
@@ -385,9 +387,11 @@ static int mi_disp_debugfs_fod_test_init(void *d_display, int disp_id)
 		disp_debugfs.fod_test = debugfs_create_file(FOD_TEST_DEBUGFS_NAME,
 			S_IWUGO, disp_core->debugfs_dir,
 			dd_ptr, &fod_test_debugfs_fops);
-		if (!disp_debugfs.fod_test) {
-			DISP_ERROR("create debugfs entry failed for %s\n", FOD_TEST_DEBUGFS_NAME);
-			ret = -ENODEV;
+		if (IS_ERR_OR_NULL(disp_debugfs.fod_test)) {
+			/* debugfs is optional (e.g. CONFIG_DEBUG_FS=n): do not fail display attach */
+			DISP_INFO("debugfs entry %s unavailable, skip\n", FOD_TEST_DEBUGFS_NAME);
+			disp_debugfs.fod_test = NULL;
+			ret = 0;
 		} else {
 			DISP_INFO("create debugfs %s success!\n", FOD_TEST_DEBUGFS_NAME);
 			ret = 0;

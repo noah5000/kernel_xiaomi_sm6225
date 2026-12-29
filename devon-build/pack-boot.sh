@@ -36,9 +36,11 @@ IMAGE=$O/arch/arm64/boot/Image
 RAMDISK_IN=$MIST/boot_unpacked/ramdisk
 MOTO_KO=${MOTO_KO:-$ROOT/modules/out-moto}
 TECH_KO=${TECH_KO:-$ROOT/modules/out-tech}
+FSTAB=$ROOT/devon-build/fstab.qcom
 
 [ -f "$IMAGE" ] || { echo "error: missing $IMAGE; run ./devon-build/build-kernel.sh" >&2; exit 1; }
 [ -f "$RAMDISK_IN" ] || { echo "error: missing $RAMDISK_IN (Mist boot ramdisk); extract mist.tar.gz into $MIST" >&2; exit 1; }
+[ -f "$FSTAB" ] || { echo "error: missing $FSTAB" >&2; exit 1; }
 [ -f "$BIN/mkbootimg.py" ] || { echo "error: missing $BIN/mkbootimg.py; run ./devon-build/setup-tools.sh" >&2; exit 1; }
 command -v depmod >/dev/null || { echo "error: depmod (kmod) not found" >&2; exit 1; }
 command -v cpio >/dev/null || { echo "error: cpio not found" >&2; exit 1; }
@@ -117,6 +119,13 @@ cp -a "$WORK/modstage/lib/modules/$REL" "$WORK/root/lib/modules/$REL"
 # Drop any 4.19-flat modules.load fallback names? No: /lib/modules/$REL takes
 # precedence and the installed vendor_ramdisk supplies /lib/modules separately.
 chmod -R a+rX "$WORK/root/lib/modules/$REL"
+
+# Stock Mist ships fstab.qcom only in vendor_boot's ramdisk; include the same
+# file in the boot ramdisk so first-stage init can always find it (identical
+# bytes are harmless if the bootloader also merges the vendor ramdisk).
+mkdir -p "$WORK/root/first_stage_ramdisk"
+cp -f "$FSTAB" "$WORK/root/first_stage_ramdisk/fstab.qcom"
+chmod 0644 "$WORK/root/first_stage_ramdisk/fstab.qcom"
 
 echo "=== packing ramdisk"
 (
