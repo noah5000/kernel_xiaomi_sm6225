@@ -225,8 +225,7 @@
 
 	qcom,vddp-ref-clk-supply = <&L18A>;
 	qcom,vddp-ref-clk-max-microamp = <100>;
-	qcom,vddp-ref-clk-min-uV = <1232000>;
-	qcom,vddp-ref-clk-max-uV = <1232000>;
+	/* Keep driver default 1.2V: L18A is shared with DSI vdda-1p2 (1.2V). */
 
 	reset-gpios = <&tlmm 113 1>;
 	resets = <&gcc GCC_UFS_PHY_BCR>;
